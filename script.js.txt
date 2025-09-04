@@ -1,0 +1,112 @@
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyCuTdRzb-_HtIgAacIkXaVKCxyDd97D91g",
+  authDomain: "earning-bot-8d339.firebaseapp.com",
+  projectId: "earning-bot-8d339",
+  storageBucket: "earning-bot-8d339.firebasestorage.app",
+  messagingSenderId: "564754822737",
+  appId: "1:564754822737:web:a267fe6ad32f8ca4f76a70",
+  measurementId: "G-0JLC9MSJWR"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// User Info
+let USER_ID = "USR-102938";
+let USERNAME = "GuestUser";
+let USER_PHOTO = "https://api.dicebear.com/8.x/thumbs/svg?seed=user";
+document.getElementById('username').innerText = USERNAME;
+document.getElementById('profile-pic').src = USER_PHOTO;
+
+let balance=0;
+let dailyAdsWatched=0;
+const maxAdsPerDay=50;
+const pointToTaka=0.02;
+const pointToUSD=0.00015;
+const minWithdraw=1000;
+
+const videoLinks=[
+  'https://www.youtube.com/embed/lKPG6YT03NM',
+  'https://www.youtube.com/embed/cDQeJ-Gsmgs',
+  'https://www.youtube.com/embed/E1U-XsMgnkc'
+];
+
+// Update Balance
+function updateBalance(){
+  document.getElementById("balance").innerText = balance;
+  db.collection("users").doc(USER_ID).update({points: balance});
+}
+
+// Cash Value
+function updateCashValue(){
+  const amount = parseInt(document.getElementById("amount").value)||0;
+  const taka = (amount*pointToTaka).toFixed(2);
+  const usd  = (amount*pointToUSD).toFixed(2);
+  document.getElementById("cashValue").innerText = `Cash Value: ${taka} Taka / ${usd} USD`;
+}
+document.getElementById("amount").addEventListener("input", updateCashValue);
+
+// Watch Monetag Ad
+function watchAd(){
+  if(dailyAdsWatched>=maxAdsPerDay){alert("Daily limit reached!");return;}
+  alert("Monetag Ad playing for 15 seconds...");
+  setTimeout(()=>{
+    balance+=10; dailyAdsWatched++; updateBalance();
+    alert("You earned 10 points!");
+  },15000);
+}
+
+// YouTube Video
+const watchBtn=document.getElementById('watch-video-btn');
+const modal=document.getElementById('video-modal');
+const closeBtn=document.querySelector('.close-btn');
+const videoFrame=document.getElementById('video-frame');
+
+watchBtn.addEventListener('click', ()=>{
+  if(dailyAdsWatched>=maxAdsPerDay){alert("Daily limit reached!");return;}
+  const randomIndex=Math.floor(Math.random()*videoLinks.length);
+  videoFrame.src=videoLinks[randomIndex];
+  modal.style.display='flex';
+  setTimeout(()=>{
+    balance+=10; dailyAdsWatched++; updateBalance();
+    alert("You earned 10 points!");
+  },15000);
+});
+
+closeBtn.addEventListener('click', ()=>{
+  modal.style.display='none';
+  videoFrame.src='';
+});
+window.addEventListener('click', (event)=>{
+  if(event.target===modal){ modal.style.display='none'; videoFrame.src=''; }
+});
+
+// Withdraw
+function withdraw(){ document.getElementById("withdrawModal").style.display="flex"; updateCashValue(); }
+function closeModal(){ document.getElementById("withdrawModal").style.display="none"; }
+
+async function submitWithdraw(){
+  const amount=parseInt(document.getElementById("amount").value);
+  const account=document.getElementById("account").value;
+  const method=document.querySelector('input[name="method"]:checked').value;
+
+  if(!amount||amount<minWithdraw){alert("Minimum withdraw is 1000 points!");return;}
+  if(amount>balance){alert("Not enough balance!");return;}
+
+  balance-=amount; updateBalance();
+  const taka=(amount*pointToTaka).toFixed(2);
+  const usd=(amount*pointToUSD).toFixed(2);
+
+  await db.collection("withdraws").doc().set({
+    userId: USER_ID, method, account, points: amount, taka, usd, timestamp:new Date()
+  });
+
+  document.getElementById("withdrawModal").innerHTML=`
+    <h3 class='success'>✔ Withdraw Successful!</h3>
+    <p>You will receive: ${taka} Taka / ${usd} USD</p>
+  `;
+}
+
+// Telegram Link
+function openTelegram(){ window.open("https://t.me/EasyEarningsbd","_blank"); }

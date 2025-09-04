@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earning Bot</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Profile Card -->
+    <div class="profile-card">
+      <img id="profile-pic" src="" alt="Profile">
+      <h2 id="username">Username</h2>
+      <span class="balance">Balance: <span id="balance">0</span> Points</span>
+    </div>
+
+    <!-- Buttons -->
+    <div class="button-list">
+      <button class="btn primary" onclick="watchAd()">🎥 Watch Ad</button>
+      <button class="btn blue" id="watch-video-btn">▶️ YouTube Video</button>
+      <button class="btn green" onclick="alert('Facebook Coming Soon')">📺 Facebook Video</button>
+      <button class="btn orange" onclick="withdraw()">💳 Withdraw</button>
+      <button class="btn telegram" onclick="openTelegram()">📢 Join Telegram</button>
+    </div>
+
+    <!-- Monetag Banner (Sponsor) -->
+    <div class="ad-box">
+      <p>Sponsored</p>
+      <script src='//libtl.com/sdk.js' data-zone='9820341' data-sdk='show_9820341'></script>
+    </div>
+  </div>
+
+  <!-- Withdraw Modal -->
+  <div class="modal" id="withdrawModal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h3>Withdraw Request</h3>
+      <label><input type="radio" name="method" value="bkash" checked> bKash</label><br>
+      <label><input type="radio" name="method" value="nagad"> Nagad</label><br>
+      <label><input type="radio" name="method" value="binance"> Binance Pay</label><br>
+      <input type="text" id="account" placeholder="Enter Account / Number" required><br>
+      <input type="number" id="amount" placeholder="Points Amount" min="1000" required><br>
+      <p id="cashValue">Cash Value: 0 Taka / 0 USD</p>
+      <button class="btn primary" onclick="submitWithdraw()">Submit</button>
+    </div>
+  </div>
+
+  <!-- YouTube Video Modal -->
+  <div class="modal" id="video-modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <iframe id="video-frame" width="100%" height="200" frameborder="0" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
